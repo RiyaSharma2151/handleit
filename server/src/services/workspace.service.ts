@@ -1,6 +1,8 @@
 import { Workspace } from '../models/Workspace.model'
 import { WorkspaceMember } from '../models/WorkspaceMember.model'
 import { ApiError } from '../utils/ApiError'
+import { logActivity } from './activityLog.service'
+import { ActivityAction } from '../utils/activityActions'
 
 export async function listMyWorkspaces(userId: string) {
   const memberships = await WorkspaceMember.find({ userId, status: 'active' }).lean()
@@ -24,6 +26,14 @@ export async function createWorkspace(userId: string, name: string, type: string
     invitedBy: userId,
     status: 'active',
   })
+  await logActivity({
+    actorId: userId,
+    workspaceId: String(workspace._id),
+    action: ActivityAction.WORKSPACE_CREATE,
+    targetType: 'workspace',
+    targetId: String(workspace._id),
+    metadata: { name, type },
+  })
   return workspace
 }
 
@@ -35,15 +45,35 @@ export async function getWorkspace(workspaceId: string) {
   return workspace
 }
 
-export async function updateWorkspace(workspaceId: string, updates: { name?: string; type?: string }) {
+export async function updateWorkspace(
+  workspaceId: string,
+  actorId: string,
+  updates: { name?: string; type?: string },
+) {
   const workspace = await getWorkspace(workspaceId)
   if (updates.name !== undefined) workspace.name = updates.name
   if (updates.type !== undefined) workspace.type = updates.type as typeof workspace.type
   await workspace.save()
+  await logActivity({
+    actorId,
+    workspaceId,
+    action: ActivityAction.WORKSPACE_UPDATE,
+    targetType: 'workspace',
+    targetId: workspaceId,
+    metadata: updates,
+  })
   return workspace
 }
 
-export async function deleteWorkspace(workspaceId: string) {
+export async function deleteWorkspace(workspaceId: string, actorId: string) {
   const workspace = await getWorkspace(workspaceId)
   await workspace.softDelete()
+  await logActivity({
+    actorId,
+    workspaceId,
+    action: ActivityAction.WORKSPACE_DELETE,
+    targetType: 'workspace',
+    targetId: workspaceId,
+    metadata: { name: workspace.name },
+  })
 }

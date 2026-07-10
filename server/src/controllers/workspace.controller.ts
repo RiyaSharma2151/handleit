@@ -20,11 +20,11 @@ export async function getWorkspaceHandler(req: Request, res: Response) {
 
 export async function updateWorkspaceHandler(req: Request, res: Response) {
   const updates = updateWorkspaceSchema.parse(req.body)
-  const workspace = await workspaceService.updateWorkspace(req.params.workspaceId, updates)
+  const workspace = await workspaceService.updateWorkspace(req.params.workspaceId, req.user!.id, updates)
   res.json({ workspace: { ...workspace.toObject(), role: req.member!.role } })
 }
 
 export async function deleteWorkspaceHandler(req: Request, res: Response) {
-  await workspaceService.deleteWorkspace(req.params.workspaceId)
+  await workspaceService.deleteWorkspace(req.params.workspaceId, req.user!.id)
   res.status(204).send()
 }

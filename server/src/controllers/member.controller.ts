@@ -16,11 +16,16 @@ export async function inviteMemberHandler(req: Request, res: Response) {
 
 export async function changeMemberRoleHandler(req: Request, res: Response) {
   const { role } = changeMemberRoleSchema.parse(req.body)
-  const member = await memberService.changeMemberRole(req.params.workspaceId, req.params.memberId, role as WorkspaceRole)
+  const member = await memberService.changeMemberRole(
+    req.params.workspaceId,
+    req.user!.id,
+    req.params.memberId,
+    role as WorkspaceRole,
+  )
   res.json({ member })
 }
 
 export async function removeMemberHandler(req: Request, res: Response) {
-  await memberService.removeMember(req.params.workspaceId, req.params.memberId)
+  await memberService.removeMember(req.params.workspaceId, req.user!.id, req.params.memberId)
   res.status(204).send()
 }

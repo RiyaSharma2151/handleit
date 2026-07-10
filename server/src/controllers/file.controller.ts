@@ -25,12 +25,12 @@ export async function getFileHandler(req: Request, res: Response) {
 
 export async function updateFileHandler(req: Request, res: Response) {
   const updates = updateFileSchema.parse(req.body)
-  const file = await fileService.updateFile(req.params.workspaceId, req.params.fileId, updates)
+  const file = await fileService.updateFile(req.params.workspaceId, req.user!.id, req.params.fileId, updates)
   res.json({ file })
 }
 
 export async function deleteFileHandler(req: Request, res: Response) {
-  await fileService.deleteFile(req.params.workspaceId, req.params.fileId)
+  await fileService.deleteFile(req.params.workspaceId, req.user!.id, req.params.fileId)
   res.status(204).send()
 }
 

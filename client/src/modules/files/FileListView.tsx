@@ -4,6 +4,7 @@ import { formatBytes } from '../../utils/formatBytes'
 import { formatDate } from '../../utils/formatDate'
 import { useFolders } from '../folders/useFolderQueries'
 import { useDeleteFile, useFiles, useMoveFile, useRenameFile } from './useFileQueries'
+import { ShareLinkModal } from '../shareLinks/ShareLinkModal'
 import type { FileItem } from '../../types/file'
 
 export function FileListView({
@@ -21,6 +22,7 @@ export function FileListView({
   const moveFile = useMoveFile(workspaceId)
   const deleteFile = useDeleteFile(workspaceId)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
+  const [sharingFile, setSharingFile] = useState<FileItem | null>(null)
 
   async function handleDownload(file: FileItem) {
     setDownloadingId(file._id)
@@ -71,6 +73,9 @@ export function FileListView({
               </button>
               {canEdit && (
                 <>
+                  <button onClick={() => setSharingFile(file)} className="text-xs underline">
+                    Share
+                  </button>
                   <select
                     value={file.folderId ?? ''}
                     onChange={(e) => moveFile.mutate({ fileId: file._id, folderId: e.target.value || null })}
@@ -95,6 +100,15 @@ export function FileListView({
           </div>
         ))}
       </div>
+
+      {sharingFile && (
+        <ShareLinkModal
+          workspaceId={workspaceId}
+          fileId={sharingFile._id}
+          fileName={sharingFile.originalName}
+          onClose={() => setSharingFile(null)}
+        />
+      )}
     </section>
   )
 }

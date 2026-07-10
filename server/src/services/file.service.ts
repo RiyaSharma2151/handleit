@@ -4,6 +4,8 @@ import { File } from '../models/File.model'
 import { Folder } from '../models/Folder.model'
 import { ApiError } from '../utils/ApiError'
 import { storage } from '../storage'
+import { logActivity } from './activityLog.service'
+import { ActivityAction } from '../utils/activityActions'
 
 export async function assertFolderExists(workspaceId: string, folderId: string) {
   const folder = await Folder.findOne({ _id: folderId, workspaceId })
@@ -31,7 +33,7 @@ export async function uploadFile(
   const ext = path.extname(file.originalname)
   const { storageKey, sizeBytes } = await storage.save({ workspaceId, ext, buffer: file.buffer })
 
-  return File.create({
+  const created = await File.create({
     workspaceId,
     folderId: folderId ?? null,
     originalName: file.originalname,
@@ -40,6 +42,17 @@ export async function uploadFile(
     sizeBytes,
     uploadedBy,
   })
+
+  await logActivity({
+    actorId: uploadedBy,
+    workspaceId,
+    action: ActivityAction.FILE_UPLOAD,
+    targetType: 'file',
+    targetId: String(created._id),
+    metadata: { originalName: file.originalname, folderId: folderId ?? null },
+  })
+
+  return created
 }
 
 export async function getFile(workspaceId: string, fileId: string) {
@@ -52,10 +65,13 @@ export async function getFile(workspaceId: string, fileId: string) {
 
 export async function updateFile(
   workspaceId: string,
+  actorId: string,
   fileId: string,
   updates: { originalName?: string; folderId?: string | null },
 ) {
   const file = await getFile(workspaceId, fileId)
+  const previousName = file.originalName
+  const previousFolderId = file.folderId
 
   if (updates.originalName !== undefined) {
     file.originalName = updates.originalName
@@ -70,12 +86,59 @@ export async function updateFile(
   }
 
   await file.save()
+
+  if (updates.originalName !== undefined && updates.originalName !== previousName) {
+    await logActivity({
+      actorId,
+      workspaceId,
+      action: ActivityAction.FILE_RENAME,
+      targetType: 'file',
+      targetId: fileId,
+      metadata: { from: previousName, to: updates.originalName },
+    })
+  }
+  if (updates.folderId !== undefined && String(previousFolderId ?? '') !== String(updates.folderId ?? '')) {
+    await logActivity({
+      actorId,
+      workspaceId,
+      action: ActivityAction.FILE_MOVE,
+      targetType: 'file',
+      targetId: fileId,
+      metadata: { from: previousFolderId, to: updates.folderId },
+    })
+  }
+
   return file
 }
 
-export async function deleteFile(workspaceId: string, fileId: string) {
+export async function deleteFile(workspaceId: string, actorId: string, fileId: string) {
   const file = await getFile(workspaceId, fileId)
   await file.softDelete()
+  await logActivity({
+    actorId,
+    workspaceId,
+    action: ActivityAction.FILE_DELETE,
+    targetType: 'file',
+    targetId: fileId,
+    metadata: { originalName: file.originalName },
+  })
+}
+
+export async function restoreFile(workspaceId: string, actorId: string, fileId: string) {
+  const file = await File.findOne({ workspaceId, _id: fileId }).setOptions({ includeDeleted: true })
+  if (!file) {
+    throw new ApiError(404, 'File not found')
+  }
+  await file.restore()
+  await logActivity({
+    actorId,
+    workspaceId,
+    action: ActivityAction.FILE_RESTORE,
+    targetType: 'file',
+    targetId: fileId,
+    metadata: { originalName: file.originalName },
+  })
+  return file
 }
 
 export async function getFileStream(file: { storageKey: string }) {

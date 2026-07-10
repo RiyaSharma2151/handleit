@@ -12,6 +12,10 @@ import { asyncHandler } from '../utils/asyncHandler'
 import membersRouter from './members.routes'
 import foldersRouter from './folders.routes'
 import filesRouter from './files.routes'
+import activityRouter from './activity.routes'
+import trashRouter from './trash.routes'
+import searchRouter from './search.routes'
+import shareLinksRouter from './shareLinks.routes'
 
 const router = Router()
 
@@ -31,5 +35,9 @@ router.delete('/:workspaceId', loadWorkspaceMember, requireWorkspaceRole('owner'
 router.use('/:workspaceId/members', loadWorkspaceMember, membersRouter)
 router.use('/:workspaceId/folders', loadWorkspaceMember, foldersRouter)
 router.use('/:workspaceId/files', loadWorkspaceMember, filesRouter)
+router.use('/:workspaceId/activity', loadWorkspaceMember, activityRouter)
+router.use('/:workspaceId/trash', loadWorkspaceMember, trashRouter)
+router.use('/:workspaceId/search', loadWorkspaceMember, searchRouter)
+router.use('/:workspaceId/share-links', loadWorkspaceMember, shareLinksRouter)
 
 export default router

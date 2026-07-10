@@ -1,5 +1,7 @@
 import { WorkspaceMember } from '../models/WorkspaceMember.model'
 import { ApiError } from '../utils/ApiError'
+import { logActivity } from './activityLog.service'
+import { ActivityAction } from '../utils/activityActions'
 
 export async function listMyInvites(userId: string) {
   const invites = await WorkspaceMember.find({ userId, status: 'pending' })
@@ -28,10 +30,25 @@ export async function acceptInvite(userId: string, memberId: string) {
   const invite = await getPendingInviteOrThrow(userId, memberId)
   invite.status = 'active'
   await invite.save()
+  await logActivity({
+    actorId: userId,
+    workspaceId: String(invite.workspaceId),
+    action: ActivityAction.MEMBER_ACCEPT,
+    targetType: 'member',
+    targetId: memberId,
+  })
   return invite
 }
 
 export async function declineInvite(userId: string, memberId: string) {
   const invite = await getPendingInviteOrThrow(userId, memberId)
+  const workspaceId = String(invite.workspaceId)
   await invite.deleteOne()
+  await logActivity({
+    actorId: userId,
+    workspaceId,
+    action: ActivityAction.MEMBER_DECLINE,
+    targetType: 'member',
+    targetId: memberId,
+  })
 }

@@ -34,6 +34,15 @@ export function WorkspaceProvider() {
             <NavLink to={`/workspaces/${workspaceId}/members`} className={TAB_CLASS}>
               Members
             </NavLink>
+            <NavLink to={`/workspaces/${workspaceId}/activity`} className={TAB_CLASS}>
+              Activity
+            </NavLink>
+            <NavLink to={`/workspaces/${workspaceId}/trash`} className={TAB_CLASS}>
+              Trash
+            </NavLink>
+            <NavLink to={`/workspaces/${workspaceId}/search`} className={TAB_CLASS}>
+              Search
+            </NavLink>
           </nav>
         </div>
         <Outlet />

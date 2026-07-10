@@ -15,11 +15,11 @@ export async function createFolderHandler(req: Request, res: Response) {
 
 export async function renameFolderHandler(req: Request, res: Response) {
   const { name } = renameFolderSchema.parse(req.body)
-  const folder = await folderService.renameFolder(req.params.workspaceId, req.params.folderId, name)
+  const folder = await folderService.renameFolder(req.params.workspaceId, req.user!.id, req.params.folderId, name)
   res.json({ folder })
 }
 
 export async function deleteFolderHandler(req: Request, res: Response) {
-  await folderService.deleteFolder(req.params.workspaceId, req.params.folderId)
+  await folderService.deleteFolder(req.params.workspaceId, req.user!.id, req.params.folderId)
   res.status(204).send()
 }

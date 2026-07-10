@@ -17,7 +17,9 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const url: string = error.config?.url ?? ''
+    const isPublicRoute = url.startsWith('/public/') || url.startsWith('/auth/')
+    if (error.response?.status === 401 && !isPublicRoute) {
       localStorage.removeItem(TOKEN_KEY)
       if (window.location.pathname !== '/login') {
         window.location.href = '/login'

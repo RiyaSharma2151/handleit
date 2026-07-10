@@ -3,8 +3,6 @@ import { NavLink } from 'react-router-dom'
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/' },
   { label: 'Workspaces', to: '/workspaces' },
-  { label: 'Activity', to: '#' },
-  { label: 'Trash', to: '#' },
   { label: 'Analytics', to: '#' },
   { label: 'Settings', to: '/settings' },
 ]
