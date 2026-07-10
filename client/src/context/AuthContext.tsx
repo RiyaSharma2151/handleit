@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- provider and hook are intentionally co-located */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { User } from '../types/user'
 import { getMeRequest, loginRequest, registerRequest } from '../api/auth.api'
@@ -15,14 +16,10 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(() => Boolean(getStoredToken()))
 
   useEffect(() => {
-    const token = getStoredToken()
-    if (!token) {
-      setIsLoading(false)
-      return
-    }
+    if (!getStoredToken()) return
     getMeRequest()
       .then(setUser)
       .catch(() => clearStoredToken())

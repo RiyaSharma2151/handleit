@@ -1,11 +1,12 @@
+import { NavLink } from 'react-router-dom'
+
 const NAV_ITEMS = [
-  { label: 'Dashboard', href: '/' },
-  { label: 'Workspaces', href: '#' },
-  { label: 'Members', href: '#' },
-  { label: 'Activity', href: '#' },
-  { label: 'Trash', href: '#' },
-  { label: 'Analytics', href: '#' },
-  { label: 'Settings', href: '#' },
+  { label: 'Dashboard', to: '/' },
+  { label: 'Workspaces', to: '/workspaces' },
+  { label: 'Activity', to: '#' },
+  { label: 'Trash', to: '#' },
+  { label: 'Analytics', to: '#' },
+  { label: 'Settings', to: '#' },
 ]
 
 export function Sidebar() {
@@ -14,13 +15,18 @@ export function Sidebar() {
       <div className="mb-6 px-2 text-lg font-semibold">DocVault</div>
       <nav className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => (
-          <a
+          <NavLink
             key={item.label}
-            href={item.href}
-            className="rounded-md px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+            to={item.to}
+            end={item.to === '/'}
+            className={({ isActive }) =>
+              `rounded-md px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 ${
+                isActive ? 'bg-gray-100 font-medium text-gray-900 dark:bg-gray-800 dark:text-white' : 'text-gray-600 dark:text-gray-300'
+              }`
+            }
           >
             {item.label}
-          </a>
+          </NavLink>
         ))}
       </nav>
     </aside>
