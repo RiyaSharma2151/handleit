@@ -41,7 +41,14 @@ export function MembersPage() {
         {members?.map((member) => (
           <div key={member.id} className="flex items-center justify-between px-4 py-3">
             <div>
-              <p className="text-sm font-medium">{member.user.name}</p>
+              <p className="text-sm font-medium">
+                {member.user.name}
+                {member.status === 'pending' && (
+                  <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-normal text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                    pending
+                  </span>
+                )}
+              </p>
               <p className="text-xs text-gray-500 dark:text-gray-400">{member.user.email}</p>
             </div>
             <div className="flex items-center gap-3">

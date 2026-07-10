@@ -5,7 +5,7 @@ export interface FileItem {
   originalName: string
   mimeType: string
   sizeBytes: number
-  uploadedBy: string
+  uploadedBy: { _id: string; name: string; email: string }
   createdAt: string
   updatedAt: string
 }

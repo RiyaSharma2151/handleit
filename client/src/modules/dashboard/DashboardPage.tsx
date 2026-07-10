@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useWorkspaces } from '../workspaces/useWorkspaceQueries'
+import { InvitesBanner } from '../invites/InvitesBanner'
 
 export function DashboardPage() {
   const { user } = useAuth()
@@ -14,6 +15,8 @@ export function DashboardPage() {
           Signed in as {user?.name} ({user?.email})
         </p>
       </div>
+
+      <InvitesBanner />
 
       <section>
         <div className="mb-2 flex items-center justify-between">

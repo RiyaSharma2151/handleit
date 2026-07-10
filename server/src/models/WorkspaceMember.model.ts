@@ -7,7 +7,7 @@ const workspaceMemberSchema = new Schema(
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     role: { type: String, enum: WORKSPACE_ROLES, required: true },
     invitedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    status: { type: String, enum: ['active'], default: 'active' },
+    status: { type: String, enum: ['pending', 'active'], default: 'pending' },
   },
   { timestamps: true },
 )

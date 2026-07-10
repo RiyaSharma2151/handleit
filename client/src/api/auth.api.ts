@@ -17,3 +17,11 @@ export function loginRequest(payload: { email: string; password: string }) {
 export function getMeRequest() {
   return apiClient.get<{ user: User }>('/users/me').then((res) => res.data.user)
 }
+
+export function forgotPasswordRequest(payload: { email: string }) {
+  return apiClient.post<{ message: string }>('/auth/forgot-password', payload).then((res) => res.data.message)
+}
+
+export function resetPasswordRequest(payload: { token: string; password: string }) {
+  return apiClient.post<{ message: string }>('/auth/reset-password', payload).then((res) => res.data.message)
+}

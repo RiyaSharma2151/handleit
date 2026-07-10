@@ -3,7 +3,7 @@ import { Folder } from '../models/Folder.model'
 import { ApiError } from '../utils/ApiError'
 
 export async function listFolders(workspaceId: string) {
-  return Folder.find({ workspaceId }).sort({ name: 1 })
+  return Folder.find({ workspaceId }).sort({ name: 1 }).populate('createdBy', 'name email')
 }
 
 export async function createFolder(workspaceId: string, createdBy: string, name: string) {

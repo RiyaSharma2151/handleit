@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { PasswordInput } from '../../components/ui/PasswordInput'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -43,14 +44,13 @@ export function LoginPage() {
           />
         </div>
         <div className="space-y-1">
-          <label className="text-sm text-gray-600 dark:text-gray-400">Password</label>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
-          />
+          <div className="flex items-center justify-between">
+            <label className="text-sm text-gray-600 dark:text-gray-400">Password</label>
+            <Link to="/forgot-password" className="text-xs text-gray-500 underline">
+              Forgot password?
+            </Link>
+          </div>
+          <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <button
           type="submit"

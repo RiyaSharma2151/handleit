@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { PasswordInput } from '../../components/ui/PasswordInput'
 
 export function RegisterPage() {
   const { register } = useAuth()
@@ -54,14 +55,7 @@ export function RegisterPage() {
         </div>
         <div className="space-y-1">
           <label className="text-sm text-gray-600 dark:text-gray-400">Password</label>
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
-          />
+          <PasswordInput required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <button
           type="submit"

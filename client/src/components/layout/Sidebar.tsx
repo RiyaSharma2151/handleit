@@ -6,7 +6,7 @@ const NAV_ITEMS = [
   { label: 'Activity', to: '#' },
   { label: 'Trash', to: '#' },
   { label: 'Analytics', to: '#' },
-  { label: 'Settings', to: '#' },
+  { label: 'Settings', to: '/settings' },
 ]
 
 export function Sidebar() {

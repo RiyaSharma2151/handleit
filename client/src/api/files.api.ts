@@ -15,9 +15,7 @@ export function uploadFileRequest(workspaceId: string, file: File, folderId: str
   if (folderId) formData.append('folderId', folderId)
 
   return apiClient
-    .post<{ file: FileItem }>(`/workspaces/${workspaceId}/files`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    .post<{ file: FileItem }>(`/workspaces/${workspaceId}/files`, formData)
     .then((res) => res.data.file)
 }
 

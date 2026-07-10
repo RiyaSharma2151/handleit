@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCreateFolder, useDeleteFolder, useFolders, useRenameFolder } from './useFolderQueries'
 import { FolderFormModal } from './FolderFormModal'
+import { formatDate } from '../../utils/formatDate'
 import type { Folder } from '../../types/folder'
 
 export function FolderListView({ workspaceId, canEdit }: { workspaceId: string; canEdit: boolean }) {
@@ -42,8 +43,11 @@ export function FolderListView({ workspaceId, canEdit }: { workspaceId: string; 
             key={folder._id}
             className="flex items-center justify-between rounded-lg border border-gray-200 p-3 dark:border-gray-800"
           >
-            <Link to={`/workspaces/${workspaceId}/folders/${folder._id}`} className="flex-1 text-sm font-medium hover:underline">
-              📁 {folder.name}
+            <Link to={`/workspaces/${workspaceId}/folders/${folder._id}`} className="flex-1 min-w-0">
+              <p className="text-sm font-medium hover:underline">📁 {folder.name}</p>
+              <p className="text-xs text-gray-400">
+                Added by {folder.createdBy?.name ?? 'Unknown'} · {formatDate(folder.createdAt)}
+              </p>
             </Link>
             {canEdit && (
               <div className="flex items-center gap-2">

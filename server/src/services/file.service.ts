@@ -13,7 +13,9 @@ export async function assertFolderExists(workspaceId: string, folderId: string) 
 }
 
 export async function listFiles(workspaceId: string, folderId: string | undefined) {
-  return File.find({ workspaceId, folderId: folderId ?? null }).sort({ originalName: 1 })
+  return File.find({ workspaceId, folderId: folderId ?? null })
+    .sort({ originalName: 1 })
+    .populate('uploadedBy', 'name email')
 }
 
 export async function uploadFile(

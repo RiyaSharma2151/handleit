@@ -3,7 +3,7 @@ import { WorkspaceMember } from '../models/WorkspaceMember.model'
 import { ApiError } from '../utils/ApiError'
 
 export async function listMyWorkspaces(userId: string) {
-  const memberships = await WorkspaceMember.find({ userId }).lean()
+  const memberships = await WorkspaceMember.find({ userId, status: 'active' }).lean()
   const workspaceIds = memberships.map((m) => m.workspaceId)
   const workspaces = await Workspace.find({ _id: { $in: workspaceIds } }).lean()
 
@@ -22,6 +22,7 @@ export async function createWorkspace(userId: string, name: string, type: string
     userId,
     role: 'owner',
     invitedBy: userId,
+    status: 'active',
   })
   return workspace
 }

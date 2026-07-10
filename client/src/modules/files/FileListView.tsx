@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { downloadFile } from '../../api/files.api'
 import { formatBytes } from '../../utils/formatBytes'
+import { formatDate } from '../../utils/formatDate'
 import { useFolders } from '../folders/useFolderQueries'
 import { useDeleteFile, useFiles, useMoveFile, useRenameFile } from './useFileQueries'
 import type { FileItem } from '../../types/file'
@@ -55,6 +56,9 @@ export function FileListView({
               <p className="truncate text-sm font-medium">📄 {file.originalName}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {formatBytes(file.sizeBytes)} · {file.mimeType}
+              </p>
+              <p className="text-xs text-gray-400">
+                Added by {file.uploadedBy?.name ?? 'Unknown'} · {formatDate(file.createdAt)}
               </p>
             </div>
             <div className="flex items-center gap-3">
